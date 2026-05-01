@@ -1,0 +1,14 @@
+import 'package:dio/dio.dart';
+
+class DioClient {
+  static Dio getInstance() {
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+      ),
+    );
+    // Add interceptors if needed
+    return dio;
+  }
+}
