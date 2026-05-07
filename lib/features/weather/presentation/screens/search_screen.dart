@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/providers.dart';
 import '../providers/providers.dart';
+import '../widgets/glassmorphic_container.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -28,82 +29,42 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final searchResults = ref.watch(citySearchProvider(_query));
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
+            const Padding(
+              padding: EdgeInsets.symmetric(
                 horizontal: 24.0,
-                vertical: 16.0,
+                vertical: 24.0,
               ),
-              child: Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_ios_new,
-                        size: 20,
-                        color: Theme.of(context).textTheme.titleLarge?.color,
-                      ),
-                      onPressed: () {
-                        if (Navigator.of(context).canPop()) {
-                          Navigator.of(context).pop();
-                        } else {
-                          ref.read(navigationProvider.notifier).setIndex(0);
-                        }
-                      },
-                    ),
+              child: Center(
+                child: Text(
+                  'Search For City',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
                   ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Search For City',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Theme.of(context).textTheme.titleLarge?.color,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 48), // Balance for back button
-                ],
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
+              child: GlassmorphicContainer(
+                padding: EdgeInsets.zero,
+                borderRadius: BorderRadius.circular(30),
                 child: TextField(
                   controller: _controller,
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  style: const TextStyle(
+                    color: Colors.white,
                   ),
                   decoration: const InputDecoration(
                     hintText: 'Search city...',
-                    hintStyle: TextStyle(color: AppColors.textSecondary),
+                    hintStyle: TextStyle(color: Colors.white70),
                     prefixIcon: Icon(
                       Icons.search,
-                      color: AppColors.textSecondary,
+                      color: Colors.white70,
                     ),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(
@@ -124,11 +85,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: searchResults.when(
                 data: (locations) {
                   if (locations.isEmpty && _query.isNotEmpty) {
-                    return Center(
+                    return const Center(
                       child: Text(
                         'No results found.',
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.titleLarge?.color,
+                          color: Colors.white,
                         ),
                       ),
                     );
@@ -154,19 +115,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                         .read(navigationProvider.notifier)
                                         .setIndex(0); // Navigate to Home
                                   },
-                                  child: Container(
+                                  child: GlassmorphicContainer(
                                     padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
+                                    borderRadius: BorderRadius.circular(20),
                                     child: Row(
                                       children: [
                                         const Icon(
                                           Icons.location_on,
-                                          color: AppColors.primary,
+                                          color: Colors.white,
                                         ),
                                         const SizedBox(width: 16),
                                         Expanded(
@@ -176,26 +132,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                             children: [
                                               Text(
                                                 loc.name,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium
-                                                    ?.copyWith(
-                                                      color: Theme.of(context)
-                                                          .textTheme
-                                                          .titleLarge
-                                                          ?.color,
+                                                style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.w600,
                                                     ),
                                               ),
                                               Text(
                                                 loc.admin1 != null
                                                     ? '${loc.admin1}, ${loc.country}'
                                                     : loc.country,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: AppColors
-                                                          .textSecondary,
+                                                style: const TextStyle(
+                                                      color: Colors.white70,
+                                                      fontSize: 14,
                                                     ),
                                               ),
                                             ],
@@ -212,20 +161,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     },
                   );
                 },
-                loading: () => Center(
-                  child: Lottie.asset(
-                    'assets/animations/animation.json',
-                    width: 200,
-                    height: 200,
-                    fit: BoxFit.contain,
-                    repeat: true,
-                  ),
+                loading: () => Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Center(
+                      child: Lottie.asset(
+                        'assets/animations/loading.json',
+                        width: 400,
+                        height: 400,
+                        fit: BoxFit.contain,
+                        repeat: true,
+                      ),
+                    ),
+                  ],
                 ),
                 error: (e, st) => Center(
                   child: Text(
                     'Error: $e',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.titleLarge?.color,
+                    style: const TextStyle(
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -265,18 +219,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               _controller.text = _query;
             });
           },
-          child: Container(
+          child: GlassmorphicContainer(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(15),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 5,
-                ),
-              ],
-            ),
+            borderRadius: BorderRadius.circular(15),
             child: Row(
               children: [
                 const Icon(Icons.star, color: Colors.amber, size: 20),
@@ -284,9 +229,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 Expanded(
                   child: Text(
                     city['name']!,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).textTheme.titleLarge?.color,
+                      color: Colors.white,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),

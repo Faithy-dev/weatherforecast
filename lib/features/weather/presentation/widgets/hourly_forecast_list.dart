@@ -51,20 +51,21 @@ class HourlyForecastList extends ConsumerWidget {
                 Text(
                   isNow ? 'Now' : DateFormat('hh:mm a').format(forecast.time),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: isNow ? AppColors.primary : AppColors.textSecondary,
-                    fontWeight: isNow ? FontWeight.bold : FontWeight.normal,
+                    color: isNow ? Colors.white : Colors.white70,
+                    fontWeight: isNow ? FontWeight.bold : FontWeight.w500,
                   ),
                 ),
                 WeatherIcon(
                   weatherCode: forecast.weatherCode,
-                  size: 36,
-                  color: isNow ? AppColors.primary : AppColors.textSecondary,
+                  size: 32,
+                  color: Colors.white,
                 ),
                 Text(
                   forecast.temperature.toTempStringDegree(settings.isCelsius),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).textTheme.titleLarge?.color,
-                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
                   ),
                 ),
               ],

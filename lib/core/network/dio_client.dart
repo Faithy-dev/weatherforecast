@@ -8,7 +8,6 @@ class DioClient {
         receiveTimeout: const Duration(seconds: 10),
       ),
     );
-    // Add interceptors if needed
     return dio;
   }
 }

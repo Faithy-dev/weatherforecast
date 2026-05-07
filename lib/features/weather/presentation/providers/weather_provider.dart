@@ -74,18 +74,14 @@ class WeatherNotifier extends Notifier<WeatherState> {
   Future<void> _init() async {
     state = state.copyWith(isLoading: true, error: null);
     
-    // Instantly load default location (London) to prevent empty UI
     await fetchWeatherForLocation(_getDefaultLocation());
 
-    // Then attempt to fetch real location in background
     try {
       final location = await ref.read(locationProvider.future);
-      // Only refetch if location is different from default
       if (location.name != _getDefaultLocation().name) {
         await fetchWeatherForLocation(location);
       }
     } catch (e) {
-      // Ignore background fetch error since default is already loaded
     }
   }
 

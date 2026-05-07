@@ -1,33 +1,17 @@
-class LocationModel {
-  final String name;
-  final double latitude;
-  final double longitude;
-  final String country;
-  final String? admin1;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  LocationModel({
-    required this.name,
-    required this.latitude,
-    required this.longitude,
-    required this.country,
-    this.admin1,
-  });
+part 'location_model.freezed.dart';
+part 'location_model.g.dart';
 
-  factory LocationModel.fromJson(Map<String, dynamic> json) {
-    return LocationModel(
-      name: json['name'] ?? '',
-      latitude: (json['latitude'] ?? 0.0).toDouble(),
-      longitude: (json['longitude'] ?? 0.0).toDouble(),
-      country: json['country'] ?? '',
-      admin1: json['admin1'],
-    );
-  }
+@freezed
+abstract class LocationModel with _$LocationModel {
+  const factory LocationModel({
+    @Default('') String name,
+    @Default(0.0) double latitude,
+    @Default(0.0) double longitude,
+    @Default('') String country,
+    String? admin1,
+  }) = _LocationModel;
 
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'latitude': latitude,
-    'longitude': longitude,
-    'country': country,
-    'admin1': admin1,
-  };
+  factory LocationModel.fromJson(Map<String, dynamic> json) => _$LocationModelFromJson(json);
 }

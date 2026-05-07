@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
-import '../../../../core/theme/theme.dart';
 import 'screens.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/responsive/responsive_layout.dart';
+import '../../../../core/utils/weather_gradients.dart';
+import '../providers/providers.dart';
 
 class FadeIndexedStack extends StatefulWidget {
   final int index;
@@ -107,63 +107,30 @@ class RootScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = ref.watch(navigationProvider);
+    final weatherState = ref.watch(weatherNotifierProvider);
+    
+    int weatherCode = 0;
+    if (weatherState.weather != null) {
+      weatherCode = weatherState.weather!.currentWeather.weatherCode;
+    }
 
-    return Scaffold(
-      body: FadeIndexedStack(
-        index: currentIndex,
-        children: _screens,
-      ),
-      extendBody: true, // Allows content to scroll behind the floating nav bar
-      bottomNavigationBar: _buildBottomNavigationBar(context, ref, currentIndex),
+    final body = FadeIndexedStack(
+      index: currentIndex,
+      children: _screens,
     );
-  }
 
-  Widget _buildBottomNavigationBar(BuildContext context, WidgetRef ref, int currentIndex) {
-    return SafeArea(
-      child: Container(
-        margin: const EdgeInsets.only(left: 24, right: 24, bottom: 24),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(40),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildNavItem(ref, currentIndex, 0, Icons.home_filled),
-            _buildNavItem(ref, currentIndex, 1, Icons.cloud_outlined),
-            _buildNavItem(ref, currentIndex, 2, Icons.map_outlined),
-            _buildNavItem(ref, currentIndex, 3, Icons.settings_outlined),
-          ],
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        gradient: WeatherGradients.getGradient(weatherCode),
       ),
-    );
-  }
-
-  Widget _buildNavItem(WidgetRef ref, int currentIndex, int index, IconData icon) {
-    final isSelected = currentIndex == index;
-    return GestureDetector(
-      onTap: () {
-        ref.read(navigationProvider.notifier).setIndex(index);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.transparent,
-          shape: BoxShape.circle,
+      child: ResponsiveLayout(
+        mobile: MobileScaffold(
+          body: body,
+          currentIndex: currentIndex,
         ),
-        child: Icon(
-          icon,
-          color: isSelected ? Colors.white : AppColors.textSecondary,
-          size: 26,
+        desktop: DesktopScaffold(
+          body: body,
+          currentIndex: currentIndex,
         ),
       ),
     );

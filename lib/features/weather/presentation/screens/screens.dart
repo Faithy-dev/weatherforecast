@@ -4,3 +4,5 @@ export 'home_screen.dart';
 export 'root_screen.dart';
 export 'search_screen.dart';
 export 'settings_tab_screen.dart';
+export 'mobile_scaffold.dart';
+export 'desktop_scaffold.dart';

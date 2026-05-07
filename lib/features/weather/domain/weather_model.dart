@@ -1,113 +1,56 @@
-class WeatherModel {
-  final double temperature;
-  final int weatherCode;
-  final double windSpeed;
-  final int humidity;
-  final DateTime time;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  WeatherModel({
-    required this.temperature,
-    required this.weatherCode,
-    required this.windSpeed,
-    required this.humidity,
-    required this.time,
-  });
+part 'weather_model.freezed.dart';
+part 'weather_model.g.dart';
 
-  factory WeatherModel.fromJson(Map<String, dynamic> json) {
-    return WeatherModel(
-      temperature: (json['temperature'] ?? 0.0).toDouble(),
-      weatherCode: json['weathercode'] ?? 0,
-      windSpeed: (json['windspeed'] ?? 0.0).toDouble(),
-      humidity: json['relative_humidity'] ?? 0,
-      time: DateTime.tryParse(json['time'] ?? '') ?? DateTime.now(),
-    );
-  }
+@freezed
+abstract class WeatherModel with _$WeatherModel {
+  const factory WeatherModel({
+    @Default(0.0) double temperature,
+    @JsonKey(name: 'weathercode') @Default(0) int weatherCode,
+    @JsonKey(name: 'windspeed') @Default(0.0) double windSpeed,
+    @JsonKey(name: 'relative_humidity') @Default(0) int humidity,
+    required DateTime time,
+  }) = _WeatherModel;
 
-  Map<String, dynamic> toJson() => {
-    'temperature': temperature,
-    'weathercode': weatherCode,
-    'windspeed': windSpeed,
-    'relative_humidity': humidity,
-    'time': time.toIso8601String(),
-  };
+  factory WeatherModel.fromJson(Map<String, dynamic> json) => _$WeatherModelFromJson(json);
 }
 
-class DailyForecast {
-  final DateTime date;
-  final double maxTemp;
-  final double minTemp;
-  final int weatherCode;
+@freezed
+abstract class DailyForecast with _$DailyForecast {
+  const factory DailyForecast({
+    required DateTime date,
+    @JsonKey(name: 'temperature_2m_max') @Default(0.0) double maxTemp,
+    @JsonKey(name: 'temperature_2m_min') @Default(0.0) double minTemp,
+    @JsonKey(name: 'weathercode') @Default(0) int weatherCode,
+  }) = _DailyForecast;
 
-  DailyForecast({
-    required this.date,
-    required this.maxTemp,
-    required this.minTemp,
-    required this.weatherCode,
-  });
-
-  factory DailyForecast.fromJson(Map<String, dynamic> json) {
-    return DailyForecast(
-      date: DateTime.parse(json['time']),
-      maxTemp: (json['temperature_2m_max'] ?? 0.0).toDouble(),
-      minTemp: (json['temperature_2m_min'] ?? 0.0).toDouble(),
-      weatherCode: json['weathercode'] ?? 0,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'time': date.toIso8601String(),
-    'temperature_2m_max': maxTemp,
-    'temperature_2m_min': minTemp,
-    'weathercode': weatherCode,
-  };
+  factory DailyForecast.fromJson(Map<String, dynamic> json) => _$DailyForecastFromJson(json);
 }
 
-class HourlyForecast {
-  final DateTime time;
-  final double temperature;
-  final int weatherCode;
-  final int humidity;
-  final double windSpeed;
+@freezed
+abstract class HourlyForecast with _$HourlyForecast {
+  const factory HourlyForecast({
+    required DateTime time,
+    @JsonKey(name: 'temperature_2m') @Default(0.0) double temperature,
+    @JsonKey(name: 'weathercode') @Default(0) int weatherCode,
+    @JsonKey(name: 'relativehumidity_2m') @Default(0) int humidity,
+    @JsonKey(name: 'windspeed_10m') @Default(0.0) double windSpeed,
+  }) = _HourlyForecast;
 
-  HourlyForecast({
-    required this.time,
-    required this.temperature,
-    required this.weatherCode,
-    required this.humidity,
-    required this.windSpeed,
-  });
-
-  factory HourlyForecast.fromJson(Map<String, dynamic> json) {
-    return HourlyForecast(
-      time: DateTime.parse(json['time']),
-      temperature: (json['temperature_2m'] ?? 0.0).toDouble(),
-      weatherCode: json['weathercode'] ?? 0,
-      humidity: json['relativehumidity_2m'] ?? 0,
-      windSpeed: (json['windspeed_10m'] ?? 0.0).toDouble(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'time': time.toIso8601String(),
-    'temperature_2m': temperature,
-    'weathercode': weatherCode,
-    'relativehumidity_2m': humidity,
-    'windspeed_10m': windSpeed,
-  };
+  factory HourlyForecast.fromJson(Map<String, dynamic> json) => _$HourlyForecastFromJson(json);
 }
 
-class FullWeather {
-  final WeatherModel currentWeather;
-  final List<HourlyForecast> hourly;
-  final List<DailyForecast> daily;
-  final String cityName;
+@freezed
+abstract class FullWeather with _$FullWeather {
+  const FullWeather._();
 
-  FullWeather({
-    required this.currentWeather,
-    required this.hourly,
-    required this.daily,
-    required this.cityName,
-  });
+  const factory FullWeather({
+    required WeatherModel currentWeather,
+    required List<HourlyForecast> hourly,
+    required List<DailyForecast> daily,
+    required String cityName,
+  }) = _FullWeather;
 
   factory FullWeather.fromJson(Map<String, dynamic> json, String cityName) {
     final current = WeatherModel.fromJson(json['current_weather']);
@@ -116,13 +59,13 @@ class FullWeather {
     final hourlyData = json['hourly'];
     if (hourlyData != null) {
       for (int i = 0; i < (hourlyData['time'] as List).length; i++) {
-        hourlyList.add(HourlyForecast.fromJson({
-          'time': hourlyData['time'][i],
-          'temperature_2m': hourlyData['temperature_2m'][i],
-          'weathercode': hourlyData['weathercode'][i],
-          'relativehumidity_2m': hourlyData['relativehumidity_2m'][i],
-          'windspeed_10m': hourlyData['windspeed_10m'][i],
-        }));
+        hourlyList.add(HourlyForecast(
+          time: DateTime.parse(hourlyData['time'][i]),
+          temperature: (hourlyData['temperature_2m'][i] as num).toDouble(),
+          weatherCode: hourlyData['weathercode'][i] as int,
+          humidity: hourlyData['relativehumidity_2m'][i] as int,
+          windSpeed: (hourlyData['windspeed_10m'][i] as num).toDouble(),
+        ));
       }
     }
 
@@ -130,12 +73,12 @@ class FullWeather {
     final dailyData = json['daily'];
     if (dailyData != null) {
       for (int i = 0; i < (dailyData['time'] as List).length; i++) {
-        dailyList.add(DailyForecast.fromJson({
-          'time': dailyData['time'][i],
-          'temperature_2m_max': dailyData['temperature_2m_max'][i],
-          'temperature_2m_min': dailyData['temperature_2m_min'][i],
-          'weathercode': dailyData['weathercode'][i],
-        }));
+        dailyList.add(DailyForecast(
+          date: DateTime.parse(dailyData['time'][i]),
+          maxTemp: (dailyData['temperature_2m_max'][i] as num).toDouble(),
+          minTemp: (dailyData['temperature_2m_min'][i] as num).toDouble(),
+          weatherCode: dailyData['weathercode'][i] as int,
+        ));
       }
     }
 
