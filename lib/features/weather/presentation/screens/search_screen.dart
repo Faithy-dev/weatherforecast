@@ -78,7 +78,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     });
                   },
                 ),
-              ).animate().fadeIn().slideY(begin: -0.2, end: 0),
+              ),
             ),
             const SizedBox(height: 24),
             Expanded(
@@ -161,19 +161,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     },
                   );
                 },
-                loading: () => Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Center(
-                      child: Lottie.asset(
-                        'assets/animations/loading.json',
-                        width: 400,
-                        height: 400,
-                        fit: BoxFit.contain,
-                        repeat: true,
-                      ),
-                    ),
-                  ],
+                loading: () => Center(
+                  child: Lottie.asset(
+                    'assets/animations/loading.json',
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.contain,
+                    repeat: true,
+                  ),
                 ),
                 error: (e, st) => Center(
                   child: Text(

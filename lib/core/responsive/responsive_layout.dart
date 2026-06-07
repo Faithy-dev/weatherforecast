@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'dart:io';
 import 'breakpoints.dart';
 
 class ResponsiveLayout extends StatelessWidget {
@@ -12,6 +14,15 @@ class ResponsiveLayout extends StatelessWidget {
     this.tablet,
     required this.desktop,
   });
+
+  static bool _isDesktopPlatform() {
+    if (kIsWeb) return true;
+    try {
+      return Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static bool isMobile(BuildContext context) =>
       MediaQuery.sizeOf(context).width < Breakpoints.mobile;
@@ -27,10 +38,15 @@ class ResponsiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        // If it's a desktop platform, heavily favor the desktop layout unless it's extremely narrow
+        if (_isDesktopPlatform() && constraints.maxWidth >= 500) {
+          return desktop;
+        }
+
         if (constraints.maxWidth >= Breakpoints.tablet) {
           return desktop;
-        } else if (constraints.maxWidth >= Breakpoints.mobile && tablet != null) {
-          return tablet!;
+        } else if (constraints.maxWidth >= Breakpoints.mobile) {
+          return tablet ?? desktop;
         } else {
           return mobile;
         }
